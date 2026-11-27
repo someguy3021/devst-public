@@ -9,7 +9,7 @@ AI agents write most of the code.
 ![License: CC BY 4.0](https://img.shields.io/badge/license-CC_BY_4.0-blue)
 ![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.5-339933?logo=nodedotjs&logoColor=white)
 ![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-571-green)
+![Tests](https://img.shields.io/badge/tests-1189-green)
 ![Platform](https://img.shields.io/badge/platform-Windows-blue)
 [![docs-check](https://github.com/someguy3021/devst-public/actions/workflows/docs-check.yml/badge.svg)](https://github.com/someguy3021/devst-public/actions/workflows/docs-check.yml)
 
@@ -18,6 +18,10 @@ AI agents write most of the code.
 | Now panel | Check list | Close-session gate | Freeze tree |
 |---|---|---|---|
 | !["Now" panel](assets/screenshots/now.png) | ![Check list, all clean](assets/screenshots/check.png) | ![Session close with gates](assets/screenshots/session.png) | ![Freeze registry tree](assets/screenshots/freeze.png) |
+
+| Workflow — the Loop | Project terms | Settings | Verification inbox |
+|---|---|---|---|
+| ![The Loop — the pipeline as a ring](assets/screenshots/workflow.png) | ![Project glossary terms](assets/screenshots/glossary.png) | ![Global settings page](assets/screenshots/settings.png) | ![Verification inbox with bulk levels](assets/screenshots/verify.png) |
 
 *Screenshots show the desktop companion (English interface, dark theme) working
 against a real repository.*
@@ -43,20 +47,26 @@ linted, freshness-checked, and wired into the AI harness itself.
 |---|---|---|
 | Convention linting | `devst check` | Enforces the documentation standard — headers, map, freshness, cross-references; exits non-zero for CI and pre-commit hooks |
 | Docs map & "Now" panel | `devst map` · `devst status` | Regenerates the documentation map and a five-second state panel: phase, last session, open work |
-| Task registry | `devst task …` · `devst board` | SQLite-backed tasks & questions with links, timers, TTL; **closing runs a gate** that reconciles what the task declared against what the commits show; tags (closed vocabulary + free-form) and six honest verification levels at close — deep / smoke / skim / delegated / blind / manual — recorded with date and actor, revisited by `devst audit` |
+| Task registry | `devst task …` · `devst board` | Tasks & questions with links, timers, TTL; **closing runs a gate** that reconciles what the task declared against what the commits show; tags (closed vocabulary + free-form) and six honest verification levels at close — deep / smoke / skim / delegated / blind / manual — recorded with date and actor, revisited by `devst audit` |
+| Git-native state | `devst state …` · `checkpoint` | The state canon — the task registry, the freeze registry, verification marks, the journal — lives in a git ref (`refs/devst/state`): an append-only event journal, a per-session WAL, a checkpoint on every commit, last-writer-wins merge, `fsck` and `compact`; `state sync` carries it between clones, `migrate-state` imports an old SQLite registry. The registry now survives any checkout, and two clones converge |
 | Feature specs | `devst feature …` | Machine-readable spec items per feature, each with a verbatim source quote and task links; the agent marks "done" with proof, a **human confirms** through the same verification inbox; `feature close` refuses with unresolved must-have items |
-| Agent access (MCP) | `devst mcp` | A local MCP server (stdio JSON-RPC, zero-deps) exposing 25 read-only tools — the "Now" panel, the registry, ADRs, reminders, code intelligence — to agents of **any** harness; wired by `integrations install --mcp`, verified by `doctor`. Every answer carries a `_meta` envelope: freshness, completeness, truncation |
+| Semantic docs search | `devst docsearch` | Hybrid search over the project canon: SQLite FTS5 full-text + local embeddings (BGE-M3) merged with reciprocal rank fusion; markdown is chunked by headings, related-doc links boost the ranking. The embedding engine is a bundled offline sidecar — without it search is *honestly unavailable*, with a one-command model download; agents search via MCP `search_docs` |
+| Project glossary | `devst glossary …` | A DDD dictionary as a project object: canonical terms + synonyms + the files and docs where a concept lives, in a JSON model; the human-readable glossary is generated; blast radius in both directions (term → file wave, file → concepts); sync gates + a staleness reminder; agent-proposed terms start as "hypothesis" until the author confirms; served via MCP and a desktop tab |
+| Workflow as data | `devst workflow` · `devst trace` | The pipeline — hooks, checks, gates, reminders — becomes visible and configurable as data: a closed event dictionary, subscriptions in `workflow.model.json` (built-in preset + `extends` overlays), honesty modes (machine / advice / judgment), a trace of every firing; the desktop shows the Loop as a ring and edits subscriptions in a visual constructor |
+| Agent access (MCP) | `devst mcp` | A local MCP server (stdio JSON-RPC, zero-deps) exposing 27 read-only tools — the "Now" panel, the registry, ADRs, reminders, code intelligence, semantic search, the glossary — to agents of **any** harness; wired by `integrations install --mcp`, verified by `doctor`. Every answer carries a `_meta` envelope: freshness, completeness, truncation; long tools answer within a per-tool budget instead of hanging |
 | Environment recon | `devst env` | Scans stack manifests (package.json, Cargo.toml, pyproject, Makefile, compose, CI), drafts the Environment table; CI fails when it goes stale |
 | UI freeze registry | `devst freeze` | Records frozen UI areas (including a **default-deny** mode), validates staged diffs against the registry, guards edits via hooks |
 | Visual baselines | `devst visual` | Layout snapshots + screen hashes; opt-in true pixel diff with a zero-dependency PNG decoder |
 | Bug Hunt | `devst bugs emit` · `ingest` | Ships an obfuscated overlay artifact to external testers; ingests their reports into pinpoint `BUG-*` cards mapped to screens and files |
-| Reminders | `devst remind` | One reminder pipeline over detector providers: undocumented commits, uncommitted work, stale tasks |
+| Reminders | `devst remind` | One reminder pipeline over detector providers: undocumented commits, uncommitted work, stale tasks, stale glossary, canon-vs-binary drift |
 | Harness integrations | `devst integrations install` · `doctor` | Installs skills, slash-commands and hooks into the AI harness from machine-independent canonical templates; `doctor` verifies the wiring |
 | Linked repos | `devst links check` · `pin` · `mirror` | Tracks related devst repositories: `id://` cross-links, sha256+HEAD pins, digests of the neighbor's session logs, byte-for-byte mirrors — surfaced in reminders and a desktop tab |
 | Activity journal | `devst log add` · `log query` | An append-only SQLite journal (FTS5) of every state change — freeze set/unset, task create/close/tag/verify, pins, installs, analyze — plus manual events; queried from the CLI and via MCP `get_history`. The journal is history, never state: the registry stays editable, the journal does not |
 | Code intelligence | `devst analyze` · `devst blast` | An import/call graph built by a parser cascade — its own scanner for every language, embedded parsers (TypeScript, the Lezer family, PHP, Lua, Elixir) where available — plus blast radius, git analytics (churn, hotspots, ownership), health findings and a 0–10 change risk; clean-room by design, served via MCP and a desktop "Code" panel |
 | Architecture model | `devst arch init/check` | A machine-readable architecture model — roles, a default-deny import matrix, node contracts; presets from official rulebooks (FSD, Clean Architecture); violations checked over the code graph; a generated canon doc; served via MCP and a desktop tab |
-| Desktop companion | `devst-ui` | Tauri v2 app: "Now" panel, check list, freeze tree with drag-and-drop, task board with tags, the verification inbox (a human confirms `verified` levels — the CLI can only request), the activity journal, a "Code" panel and a side reader panel (markdown, code, images) — the same pure core running in the webview |
+| Global settings | `devst settings` | One `settings.json` in a shared user-data folder: a typed key registry with scopes and presets, resolved flag/env → repo ↔ user ("global wins") → default; interface language, error log, MCP tool budgets — one home. A full settings page in the desktop app |
+| Multilingual output | `lang` setting | CLI, MCP and hook output speaks English (default), Russian and Simplified Chinese; the interface language is a user setting, the canon language is a repo property |
+| Desktop companion | `devst-ui` | Tauri v2 app: the "Now" panel, check list, freeze tree with drag-and-drop, the task board with tags and a **Sync** button (pushes the state canon to the remote from the window), the verification inbox with one-click bulk levels, the activity journal, a "Code" panel, the Workflow tab (the Loop + visual constructor), the Terms tab (glossary), the Settings page and a side reader panel (markdown, code, images) — the same pure core running in the webview; recent repositories open without a file dialog |
 
 ## How a session flows
 
@@ -72,6 +82,9 @@ PostToolUse hook ──▶ lints every touched doc, guards frozen UI files
         ▼
 session close ──▶ log entry (budget-checked) → task gate (declared vs done)
         │            → devst undocumented → devst check must be green
+        ▼
+post-commit hook ─▶ checkpoints the state journal into refs/devst/state
+        │             and quietly syncs it to the remote
         ▼
 CI ──▶ docs conventions + environment freshness on every push
 ```
@@ -113,19 +126,46 @@ Details and the module map: [docs/architecture/overview.md](docs/architecture/ov
 
 - [The dev-standard methodology](docs/methodology.md) — the conventions devst enforces
 - [Architecture overview](docs/architecture/overview.md) — layers, storage, distribution, testing
-- [Features](docs/features/) — sixteen feature deep-dives: visual baselines, Bug Hunt, the desktop window, the task registry, reminders, the practice installer, linked repos, the MCP server, actors & roles, code intelligence, task tags & verification, the activity journal, UI-only verification, spec items as data, the reader panel, architecture roles & boundaries
+- [Features](docs/features/) — sixteen feature deep-dives: visual baselines, Bug Hunt, the desktop window, the task registry, reminders, the practice installer, linked repos, the MCP server, actors & roles, code intelligence, task tags & verification, the activity journal, UI-only verification, spec items as data, the reader panel, architecture roles & boundaries. The newer features — git-native state, semantic search, the Loop, the glossary, settings, multilingual output — are described above and in the [release notes](https://github.com/someguy3021/devst-public/releases); doc ports are ongoing
 - [Decision records](docs/decisions/) — all 32 ADRs, in English
 - [Русская версия](docs/ru/README.md) — полное зеркало документации (английский — источник истины)
+
+## What's next
+
+Roughly in the order they'll land (from the roadmap and the task registry):
+
+- **Cross-platform binaries** — macOS and Linux builds of both executables; the
+  SEA + Tauri stack is cross-platform, so this is a CI-matrix and packaging job,
+  not a rewrite.
+- **Architecture diagrams in the editor** — the Arch tab grows real diagrams:
+  folders → roles, API entry points, dependency direction; the design is ready,
+  a G6 v5 spike is in progress.
+- **A doc-rot heatmap** — a "temperature" map of the repository: documentation
+  churn × freshness × stale tasks, as a desktop view (the direction comes from a
+  public research note).
+- **More practice packs** — the kb installer ships more packs: TDD discipline
+  (vertical slices, "no fix without a test in the diff"), a Fowler
+  code-review-smells baseline, gold-repo boilerplates.
+- **More harnesses** — installer targets beyond the current one (Claude Code,
+  Cursor, Gemini CLI) when a real need appears.
+- **devst ↔ vaultify** — mutual neighbor awareness with the sibling tool
+  ([vaultify](https://github.com/someguy3021/vaultify-public) — shared agent
+  memory, a task board, Obsidian vault search); today each detects the other,
+  integration is planned.
+- **A web face for the showcase** — GitHub Pages, an animated overview, a
+  mobile-friendly landing.
 
 ## Engineering highlights
 
 - **0 runtime dependencies** — Node stdlib only; strict `tsc` green.
-- **571 automated tests**, including real-Chromium E2E of every desktop screen
+- **1189 automated tests**, including real-Chromium E2E of every desktop screen
   (Playwright against a vite build with a `MockKernel` adapter).
-- **31 recorded ADRs** — every architectural decision documented, superseded ones
+- **45 recorded ADRs** — every architectural decision documented, superseded ones
   preserved, never renumbered.
-- **One self-contained binary** (Node SEA, ~98 MB, with embedded code parsers) +
-  desktop sidecar: one implementation of the rules, not two.
+- **Three interface languages** — English, Russian, Simplified Chinese — across
+  the CLI, MCP answers, hooks, the skill and the desktop app.
+- **One self-contained binary** (Node SEA, with embedded code parsers) + desktop
+  sidecar: one implementation of the rules, not two.
 
 ## Download
 
@@ -136,8 +176,12 @@ Prebuilt Windows binaries are attached to
 - `devst-ui.exe` — the desktop companion (needs only WebView2, preinstalled on
   Windows 10/11)
 
-Both are unsigned — SmartScreen will show a warning on first run. The source code
-is not published; see [Status & scope](#status--scope).
+Semantic docs search is optional: without the semantic pack everything works, and
+search is *honestly unavailable* until you add the offline embedding engine and
+fetch the model (`devst docsearch model download`).
+
+Both binaries are unsigned — SmartScreen will show a warning on first run. The
+source code is not published; see [Status & scope](#status--scope).
 
 ## Status & scope
 
