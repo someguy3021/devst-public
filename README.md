@@ -9,7 +9,7 @@ AI agents write most of the code.
 ![License: CC BY 4.0](https://img.shields.io/badge/license-CC_BY_4.0-blue)
 ![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.5-339933?logo=nodedotjs&logoColor=white)
 ![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-1189-green)
+![Tests](https://img.shields.io/badge/tests-1372-green)
 ![Platform](https://img.shields.io/badge/platform-Windows-blue)
 [![docs-check](https://github.com/someguy3021/devst-public/actions/workflows/docs-check.yml/badge.svg)](https://github.com/someguy3021/devst-public/actions/workflows/docs-check.yml)
 
@@ -53,7 +53,7 @@ linted, freshness-checked, and wired into the AI harness itself.
 | Semantic docs search | `devst docsearch` | Hybrid search over the project canon: SQLite FTS5 full-text + local embeddings (BGE-M3) merged with reciprocal rank fusion; markdown is chunked by headings, related-doc links boost the ranking. The embedding engine is a bundled offline sidecar — without it search is *honestly unavailable*, with a one-command model download; agents search via MCP `search_docs` |
 | Project glossary | `devst glossary …` | A DDD dictionary as a project object: canonical terms + synonyms + the files and docs where a concept lives, in a JSON model; the human-readable glossary is generated; blast radius in both directions (term → file wave, file → concepts); sync gates + a staleness reminder; agent-proposed terms start as "hypothesis" until the author confirms; served via MCP and a desktop tab |
 | Workflow as data | `devst workflow` · `devst trace` | The pipeline — hooks, checks, gates, reminders — becomes visible and configurable as data: a closed event dictionary, subscriptions in `workflow.model.json` (built-in preset + `extends` overlays), honesty modes (machine / advice / judgment), a trace of every firing; the desktop shows the Loop as a ring and edits subscriptions in a visual constructor |
-| Agent access (MCP) | `devst mcp` | A local MCP server (stdio JSON-RPC, zero-deps) exposing 27 read-only tools — the "Now" panel, the registry, ADRs, reminders, code intelligence, semantic search, the glossary — to agents of **any** harness; wired by `integrations install --mcp`, verified by `doctor`. Every answer carries a `_meta` envelope: freshness, completeness, truncation; long tools answer within a per-tool budget instead of hanging |
+| Agent access (MCP) | `devst mcp` | A local MCP server (stdio JSON-RPC, zero-deps) exposing 29 read-only tools — the "Now" panel, the registry, ADRs, reminders, code intelligence, semantic search, the glossary — to agents of **any** harness; wired by `integrations install --mcp`, verified by `doctor`. Every answer carries a `_meta` envelope: freshness, completeness, truncation; long tools answer within a per-tool budget instead of hanging |
 | Environment recon | `devst env` | Scans stack manifests (package.json, Cargo.toml, pyproject, Makefile, compose, CI), drafts the Environment table; CI fails when it goes stale |
 | UI freeze registry | `devst freeze` | Records frozen UI areas (including a **default-deny** mode), validates staged diffs against the registry, guards edits via hooks |
 | Visual baselines | `devst visual` | Layout snapshots + screen hashes; opt-in true pixel diff with a zero-dependency PNG decoder |
@@ -63,10 +63,34 @@ linted, freshness-checked, and wired into the AI harness itself.
 | Linked repos | `devst links check` · `pin` · `mirror` | Tracks related devst repositories: `id://` cross-links, sha256+HEAD pins, digests of the neighbor's session logs, byte-for-byte mirrors — surfaced in reminders and a desktop tab |
 | Activity journal | `devst log add` · `log query` | An append-only SQLite journal (FTS5) of every state change — freeze set/unset, task create/close/tag/verify, pins, installs, analyze — plus manual events; queried from the CLI and via MCP `get_history`. The journal is history, never state: the registry stays editable, the journal does not |
 | Code intelligence | `devst analyze` · `devst blast` | An import/call graph built by a parser cascade — its own scanner for every language, embedded parsers (TypeScript, the Lezer family, PHP, Lua, Elixir) where available — plus blast radius, git analytics (churn, hotspots, ownership), health findings and a 0–10 change risk; clean-room by design, served via MCP and a desktop "Code" panel |
+| Code metrics | `devst stats` | Volumes by role (logic / tests / types / config / docs) and format, code-vs-comment-vs-blank counted by the same parser cascade as the graph (exact AST where a parser exists, honest `approx` labels elsewhere); monthly growth from git history, co-change coupling, complexity tops, duplicate clusters, code cohorts with a survival curve, snapshots in SQLite with a diff — plus MD/CSV reports. Vendor and generated code are excluded from "our code" but always shown on a separate line |
+| Test memory | `devst test triage/at/flaky` | Every test run is data: per-test outcomes in SQLite, a regression window (last green → first red) with suspects ranked by blast radius, `test at --commit` ("was this suite green here"), a flakiness top, and verdicts that only a human can set. `devst test wire` connects pytest/vitest/jest/go/cargo in one command |
+| Proof-carrying canon | `devst docs verify` · `facts` | The project's invariants become statements with evidence: machine-checkable probes (no node imports in the core, zero deps, docs-stdout sync…), human ratification with a content hash (edit after the mark = loudly stale), axioms for author decrees. `docs prove` shows what a statement stands on; coverage 100% or the canon says so |
 | Architecture model | `devst arch init/check` | A machine-readable architecture model — roles, a default-deny import matrix, node contracts; presets from official rulebooks (FSD, Clean Architecture); violations checked over the code graph; a generated canon doc; served via MCP and a desktop tab |
 | Global settings | `devst settings` | One `settings.json` in a shared user-data folder: a typed key registry with scopes and presets, resolved flag/env → repo ↔ user ("global wins") → default; interface language, error log, MCP tool budgets — one home. A full settings page in the desktop app |
 | Multilingual output | `lang` setting | CLI, MCP and hook output speaks English (default), Russian and Simplified Chinese; the interface language is a user setting, the canon language is a repo property |
 | Desktop companion | `devst-ui` | Tauri v2 app: the "Now" panel, check list, freeze tree with drag-and-drop, the task board with tags and a **Sync** button (pushes the state canon to the remote from the window), the verification inbox with one-click bulk levels, the activity journal, a "Code" panel, the Workflow tab (the Loop + visual constructor), the Terms tab (glossary), the Settings page and a side reader panel (markdown, code, images) — the same pure core running in the webview; recent repositories open without a file dialog |
+
+## Measured
+
+All numbers below are the output of devst v0.14.0 running against its own
+development repository (~750 files, Windows) — the tool measuring itself, on
+the machine where it is built every day.
+
+| What the tool reports about itself | The number |
+|---|---|
+| Automated tests, all green | **1,372** across 141 files — including real-Chromium E2E of every desktop screen |
+| `devst stats` — code volumes | **108,808 lines** of our own code in 747 files, counted in **0.77 s**; vendor and generated assets (286,004 lines) are excluded from the total but always shown on their own line |
+| Test discipline | test-to-code ratio **0.41** — 18,052 lines of tests against 44,187 lines of logic |
+| The growth story (`stats trend`) | four months of history in one 0.6-second call: cumulative +30.8k → +394k lines, logic-vs-tests split, top authors, co-change coupling |
+| Code cohorts (`stats cohorts`) | code born in Q3-2026: **79% of its lines are still alive**; Q4-2026: 99% — a survival curve of the codebase in one call |
+| Line-exact history (`--precise`) | eight sampled commits, line-counted via `git cat-file --batch`, in **3.8 s**: 330k → 397k lines over seven weeks |
+| Self-caught quality (`stats quality`) | complexity tops by AST — and duplicate clusters that immediately exposed a real four-file copy-paste in devst's own source |
+| The design record | **51 recorded ADRs**, 31 feature specs with human-verified spec items, **0 runtime dependencies** |
+
+The first measurement run also caught a real bug in the fresh feature (a SQLite
+reserved word used as a column name); the fix shipped the same day. Build,
+measure, record, verify — the tool runs this loop on itself.
 
 ## How a session flows
 
@@ -126,8 +150,8 @@ Details and the module map: [docs/architecture/overview.md](docs/architecture/ov
 
 - [The dev-standard methodology](docs/methodology.md) — the conventions devst enforces
 - [Architecture overview](docs/architecture/overview.md) — layers, storage, distribution, testing
-- [Features](docs/features/) — sixteen feature deep-dives: visual baselines, Bug Hunt, the desktop window, the task registry, reminders, the practice installer, linked repos, the MCP server, actors & roles, code intelligence, task tags & verification, the activity journal, UI-only verification, spec items as data, the reader panel, architecture roles & boundaries. The newer features — git-native state, semantic search, the Loop, the glossary, settings, multilingual output — are described above and in the [release notes](https://github.com/someguy3021/devst-public/releases); doc ports are ongoing
-- [Decision records](docs/decisions/) — all 32 ADRs, in English
+- [Features](docs/features/) — nineteen feature deep-dives: visual baselines, Bug Hunt, the desktop window, the task registry, reminders, the practice installer, linked repos, the MCP server, actors & roles, code intelligence, task tags & verification, the activity journal, UI-only verification, spec items as data, the reader panel, architecture roles & boundaries, the proof-carrying canon, test memory, code metrics. The remaining newer features — git-native state, semantic search, the Loop, the glossary, settings, multilingual output — are described above and in the [release notes](https://github.com/someguy3021/devst-public/releases); doc ports are ongoing
+- [Decision records](docs/decisions/) — ADR summaries in English (through ADR-051; the full record of 51 lives in the development repository)
 - [Русская версия](docs/ru/README.md) — полное зеркало документации (английский — источник истины)
 
 ## What's next
@@ -158,7 +182,7 @@ Roughly in the order they'll land (from the roadmap and the task registry):
 ## Engineering highlights
 
 - **0 runtime dependencies** — Node stdlib only; strict `tsc` green.
-- **1189 automated tests**, including real-Chromium E2E of every desktop screen
+- **1,372 automated tests**, including real-Chromium E2E of every desktop screen
   (Playwright against a vite build with a `MockKernel` adapter).
 - **45 recorded ADRs** — every architectural decision documented, superseded ones
   preserved, never renumbered.
