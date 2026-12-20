@@ -6,10 +6,15 @@
 and a Tauri desktop companion that keep your repository's documentation alive when
 AI agents write most of the code.
 
+**108,963 lines of code across 751 files** — 44,212 of logic, 18,059 of tests —
+counted by devst's own code-metrics engine (`devst stats`) on this very
+repository; full numbers in [Measured](#measured).
+
 ![License: CC BY 4.0](https://img.shields.io/badge/license-CC_BY_4.0-blue)
 ![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.5-339933?logo=nodedotjs&logoColor=white)
 ![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-1372-green)
+![Lines of code](https://img.shields.io/badge/lines_of_code-108,963-blue)
+![Tests](https://img.shields.io/badge/tests-1373-green)
 ![Platform](https://img.shields.io/badge/platform-Windows-blue)
 [![docs-check](https://github.com/someguy3021/devst-public/actions/workflows/docs-check.yml/badge.svg)](https://github.com/someguy3021/devst-public/actions/workflows/docs-check.yml)
 
@@ -74,17 +79,17 @@ linted, freshness-checked, and wired into the AI harness itself.
 ## Measured
 
 All numbers below are the output of devst v0.14.0 running against its own
-development repository (~750 files, Windows) — the tool measuring itself, on
-the machine where it is built every day.
+development repository (751 files, Windows, snapshot of 2026-12-20) — the tool
+measuring itself, on the machine where it is built every day.
 
 | What the tool reports about itself | The number |
 |---|---|
-| Automated tests, all green | **1,372** across 141 files — including real-Chromium E2E of every desktop screen |
-| `devst stats` — code volumes | **108,808 lines** of our own code in 747 files, counted in **0.77 s**; vendor and generated assets (286,004 lines) are excluded from the total but always shown on their own line |
-| Test discipline | test-to-code ratio **0.41** — 18,052 lines of tests against 44,187 lines of logic |
-| The growth story (`stats trend`) | four months of history in one 0.6-second call: cumulative +30.8k → +394k lines, logic-vs-tests split, top authors, co-change coupling |
+| Automated tests, all green | **1,373** across 141 files — including real-Chromium E2E of every desktop screen |
+| `devst stats` — code volumes | **108,963 lines** of our own code in 751 files, counted in **1.1 s**; vendor and generated assets (286,004 lines) are excluded from the total but always shown on their own line |
+| Test discipline | test-to-code ratio **0.41** — 18,059 lines of tests against 44,212 lines of logic |
+| The growth story (`stats trend`) | four months of history in one 0.7-second call: cumulative +30.8k → +394k lines, logic-vs-tests split, top authors, co-change coupling |
 | Code cohorts (`stats cohorts`) | code born in Q3-2026: **79% of its lines are still alive**; Q4-2026: 99% — a survival curve of the codebase in one call |
-| Line-exact history (`--precise`) | eight sampled commits, line-counted via `git cat-file --batch`, in **3.8 s**: 330k → 397k lines over seven weeks |
+| Line-exact history (`--precise`) | eighteen sampled commits, line-counted via `git cat-file --batch`, in **4.8 s**: 3k → 399k lines, from the first commit to today |
 | Self-caught quality (`stats quality`) | complexity tops by AST — and duplicate clusters that immediately exposed a real four-file copy-paste in devst's own source |
 | The design record | **51 recorded ADRs**, 31 feature specs with human-verified spec items, **0 runtime dependencies** |
 
@@ -182,9 +187,9 @@ Roughly in the order they'll land (from the roadmap and the task registry):
 ## Engineering highlights
 
 - **0 runtime dependencies** — Node stdlib only; strict `tsc` green.
-- **1,372 automated tests**, including real-Chromium E2E of every desktop screen
+- **1,373 automated tests**, including real-Chromium E2E of every desktop screen
   (Playwright against a vite build with a `MockKernel` adapter).
-- **45 recorded ADRs** — every architectural decision documented, superseded ones
+- **51 recorded ADRs** — every architectural decision documented, superseded ones
   preserved, never renumbered.
 - **Three interface languages** — English, Russian, Simplified Chinese — across
   the CLI, MCP answers, hooks, the skill and the desktop app.
